@@ -1,0 +1,467 @@
+{
+  "datasets": {
+    "scifact": {
+      "n_docs": 5183,
+      "n_queries": 300,
+      "dropped_queries": 0,
+      "metrics": {
+        "bm25": {
+          "nDCG@10": 0.6762,
+          "R@100": 0.9127,
+          "RR@10": 0.6413
+        },
+        "dense": {
+          "nDCG@10": 0.7127,
+          "R@100": 0.9417,
+          "RR@10": 0.6822
+        },
+        "hybrid_rrf": {
+          "nDCG@10": 0.7199,
+          "R@100": 0.965,
+          "RR@10": 0.6828
+        }
+      },
+      "delta": {
+        "hybrid_vs_dense": {
+          "mean": 0.0072,
+          "lo": -0.0137,
+          "hi": 0.0281
+        },
+        "hybrid_vs_bm25": {
+          "mean": 0.0437,
+          "lo": 0.0221,
+          "hi": 0.0651
+        },
+        "dense_vs_bm25": {
+          "mean": 0.0365,
+          "lo": 0.0039,
+          "hi": 0.0688
+        }
+      },
+      "sweep": {
+        "0.1": 0.6899,
+        "0.2": 0.7052,
+        "0.3": 0.7143,
+        "0.4": 0.723,
+        "0.5": 0.7303,
+        "0.6": 0.7314,
+        "0.7": 0.7302,
+        "0.8": 0.7233,
+        "0.9": 0.7186
+      },
+      "by_type": {
+        "exact-term": {
+          "n": 195,
+          "mean": 0.0009,
+          "lo": -0.025,
+          "hi": 0.0257
+        },
+        "plain": {
+          "n": 105,
+          "mean": 0.0189,
+          "lo": -0.0191,
+          "hi": 0.0556
+        }
+      },
+      "examples": {
+        "gains": [
+          {
+            "qid": "198",
+            "query": "CCL19 is absent within dLNs.",
+            "a": 0.301,
+            "b": 1.0,
+            "diff": 0.699
+          },
+          {
+            "qid": "659",
+            "query": "Ivermectin is used to treat lymphatic filariasis.",
+            "a": 0.4307,
+            "b": 1.0,
+            "diff": 0.5693
+          },
+          {
+            "qid": "70",
+            "query": "Activation of PPM1D suppresses p53 function.",
+            "a": 0.4228,
+            "b": 0.9197,
+            "diff": 0.4969
+          },
+          {
+            "qid": "239",
+            "query": "Cellular aging closely links to an older appearance.",
+            "a": 0.0,
+            "b": 0.4307,
+            "diff": 0.4307
+          },
+          {
+            "qid": "768",
+            "query": "Mercaptopurine is anabolized into the inactive methylmercaptopurine by thiopurine methyltrasnferase (TPMT).",
+            "a": 0.0,
+            "b": 0.4307,
+            "diff": 0.4307
+          }
+        ],
+        "losses": [
+          {
+            "qid": "1088",
+            "query": "Silencing of Bcl2 is important for the maintenance and progression of tumors.",
+            "a": 1.0,
+            "b": 0.301,
+            "diff": -0.699
+          },
+          {
+            "qid": "535",
+            "query": "Hypertension is frequently observed in type 1 diabetes patients.",
+            "a": 0.6309,
+            "b": 0.0,
+            "diff": -0.6309
+          },
+          {
+            "qid": "452",
+            "query": "Gene expression does not vary appreciably across genetically identical cells.",
+            "a": 0.6131,
+            "b": 0.0,
+            "diff": -0.6131
+          },
+          {
+            "qid": "598",
+            "query": "Incidence rates of cervical cancer have increased due to nationwide screening programs based primarily on cytology to detect uterine cervical cancer.",
+            "a": 1.0,
+            "b": 0.3869,
+            "diff": -0.6131
+          },
+          {
+            "qid": "1278",
+            "query": "The treatment of cancer patients with co-IR blockade does not cause any adverse autoimmune events.",
+            "a": 1.0,
+            "b": 0.4307,
+            "diff": -0.5693
+          }
+        ]
+      }
+    },
+    "fiqa": {
+      "n_docs": 57638,
+      "n_queries": 648,
+      "dropped_queries": 0,
+      "metrics": {
+        "bm25": {
+          "nDCG@10": 0.2385,
+          "R@100": 0.5382,
+          "RR@10": 0.299
+        },
+        "dense": {
+          "nDCG@10": 0.4035,
+          "R@100": 0.6963,
+          "RR@10": 0.4879
+        },
+        "hybrid_rrf": {
+          "nDCG@10": 0.3653,
+          "R@100": 0.6886,
+          "RR@10": 0.435
+        }
+      },
+      "delta": {
+        "hybrid_vs_dense": {
+          "mean": -0.0381,
+          "lo": -0.0563,
+          "hi": -0.0199
+        },
+        "hybrid_vs_bm25": {
+          "mean": 0.1268,
+          "lo": 0.111,
+          "hi": 0.1428
+        },
+        "dense_vs_bm25": {
+          "mean": 0.165,
+          "lo": 0.1412,
+          "hi": 0.1885
+        }
+      },
+      "sweep": {
+        "0.1": 0.259,
+        "0.2": 0.2841,
+        "0.3": 0.3187,
+        "0.4": 0.3547,
+        "0.5": 0.3905,
+        "0.6": 0.4116,
+        "0.7": 0.4191,
+        "0.8": 0.4147,
+        "0.9": 0.4107
+      },
+      "by_type": {
+        "exact-term": {
+          "n": 247,
+          "mean": -0.0501,
+          "lo": -0.0835,
+          "hi": -0.0167
+        },
+        "plain": {
+          "n": 401,
+          "mean": -0.0308,
+          "lo": -0.0524,
+          "hi": -0.0104
+        }
+      },
+      "examples": {
+        "gains": [
+          {
+            "qid": "5125",
+            "query": "Regarding Australian CBS takeover of TEN",
+            "a": 0.0,
+            "b": 1.0,
+            "diff": 1.0
+          },
+          {
+            "qid": "5155",
+            "query": "For insurance, why should you refuse $4,000/year for only 10 years and prefer $500/year indefinitely?",
+            "a": 0.0,
+            "b": 1.0,
+            "diff": 1.0
+          },
+          {
+            "qid": "8121",
+            "query": "Can I calculate stock value with Williams%R if I know the last set?",
+            "a": 0.3155,
+            "b": 1.0,
+            "diff": 0.6845
+          },
+          {
+            "qid": "4968",
+            "query": "Reasons behind a large price movement of a penny stock without any recent news releases?",
+            "a": 0.0,
+            "b": 0.6309,
+            "diff": 0.6309
+          },
+          {
+            "qid": "1948",
+            "query": "Which colors can one use to fill out a check in the US?",
+            "a": 0.5,
+            "b": 1.0,
+            "diff": 0.5
+          }
+        ],
+        "losses": [
+          {
+            "qid": "1074",
+            "query": "How common is “pass-through” health insurance?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "2076",
+            "query": "Can vet / veterinary bills be considered deductions (tax-deductible) for Income Tax purposes [Canada]?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "549",
+            "query": "Where to request ACH Direct DEBIT of funds from MY OWN personal bank account?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "603",
+            "query": "Will one’s education loan application be rejected if one doesn't have a payslip providing collateral?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "6800",
+            "query": "I don't live in America. How can I buy IPO stock of newly listed companies in the United States?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          }
+        ]
+      }
+    },
+    "cqadupstack-unix": {
+      "n_docs": 47382,
+      "n_queries": 1072,
+      "dropped_queries": 0,
+      "metrics": {
+        "bm25": {
+          "nDCG@10": 0.2699,
+          "R@100": 0.5373,
+          "RR@10": 0.2671
+        },
+        "dense": {
+          "nDCG@10": 0.3877,
+          "R@100": 0.7408,
+          "RR@10": 0.3744
+        },
+        "hybrid_rrf": {
+          "nDCG@10": 0.3452,
+          "R@100": 0.7304,
+          "RR@10": 0.3365
+        }
+      },
+      "delta": {
+        "hybrid_vs_dense": {
+          "mean": -0.0425,
+          "lo": -0.0584,
+          "hi": -0.0269
+        },
+        "hybrid_vs_bm25": {
+          "mean": 0.0752,
+          "lo": 0.0625,
+          "hi": 0.0882
+        },
+        "dense_vs_bm25": {
+          "mean": 0.1177,
+          "lo": 0.097,
+          "hi": 0.139
+        }
+      },
+      "sweep": {
+        "0.1": 0.2831,
+        "0.2": 0.2996,
+        "0.3": 0.3207,
+        "0.4": 0.3447,
+        "0.5": 0.3751,
+        "0.6": 0.3921,
+        "0.7": 0.4009,
+        "0.8": 0.3992,
+        "0.9": 0.3953
+      },
+      "by_type": {
+        "exact-term": {
+          "n": 331,
+          "mean": -0.0483,
+          "lo": -0.0768,
+          "hi": -0.0203
+        },
+        "plain": {
+          "n": 741,
+          "mean": -0.0399,
+          "lo": -0.059,
+          "hi": -0.0213
+        }
+      },
+      "examples": {
+        "gains": [
+          {
+            "qid": "26006",
+            "query": "Is there a root password on OS X and Ubuntu?",
+            "a": 0.0,
+            "b": 1.0,
+            "diff": 1.0
+          },
+          {
+            "qid": "2605",
+            "query": "Change main partition size to install another distribution",
+            "a": 0.0,
+            "b": 1.0,
+            "diff": 1.0
+          },
+          {
+            "qid": "11343",
+            "query": "Linux tools to treat files as sets and perform set operations on them",
+            "a": 0.2891,
+            "b": 1.0,
+            "diff": 0.7109
+          },
+          {
+            "qid": "45025",
+            "query": "How to suspend and bring a background process to foreground",
+            "a": 0.301,
+            "b": 1.0,
+            "diff": 0.699
+          },
+          {
+            "qid": "2059",
+            "query": "Linux for low-end hardware and internet browsing",
+            "a": 0.2372,
+            "b": 0.9197,
+            "diff": 0.6825
+          }
+        ],
+        "losses": [
+          {
+            "qid": "105908",
+            "query": "How to display meminfo in megabytes in top?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "132115",
+            "query": "How to find reason a notebook wakes up?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "147831",
+            "query": "Get number of installed RAM sticks on server and size",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "21920",
+            "query": "SSH output isn't line buffered?",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          },
+          {
+            "qid": "21956",
+            "query": "Pretty tail -f for log files",
+            "a": 1.0,
+            "b": 0.0,
+            "diff": -1.0
+          }
+        ]
+      }
+    }
+  },
+  "meta": {
+    "model": "BAAI/bge-small-en-v1.5",
+    "model_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "bm25": {
+      "method": "lucene",
+      "k1": 0.9,
+      "b": 0.4,
+      "stopwords": "en",
+      "stemmer": "english"
+    },
+    "rrf_k": 60,
+    "depth": 100,
+    "weighted_alphas": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "metrics": [
+      "nDCG@10",
+      "R@100",
+      "RR@10"
+    ],
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 0,
+      "interval": "95% percentile"
+    },
+    "device": "mps",
+    "versions": {
+      "bm25s": "0.3.17",
+      "sentence-transformers": "6.3.0",
+      "torch": "2.15.0",
+      "ir-measures": "0.4.3",
+      "numpy": "2.5.5"
+    }
+  }
+}
