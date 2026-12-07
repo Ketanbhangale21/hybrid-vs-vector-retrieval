@@ -1,0 +1,5 @@
+{"_id": "d1", "title": "Changing file permissions", "text": "Use chmod 755 script.sh to make a script executable for everyone."}
+{"_id": "d2", "title": "Find a listening port", "text": "Run ss -tlnp or lsof -i :8080 to see which process listens on a port."}
+{"_id": "d3", "title": "Keeping files private", "text": "Restrict who can read your files by removing group and other access."}
+{"_id": "d4", "title": "Disk usage", "text": "du -sh shows how much space a directory uses."}
+{"_id": "d5", "title": "", "text": "tar -czf backup.tar.gz folder compresses a folder into one file."}
