@@ -75,20 +75,21 @@ def chart(results: dict, out: Path) -> None:
     import matplotlib.pyplot as plt
 
     names = list(results["datasets"])
-    fig, axes = plt.subplots(1, len(names), figsize=(4.2 * len(names), 3.4), sharey=False)
-    for ax, name in zip(axes if len(names) > 1 else [axes], names, strict=True):
+    fig, axes = plt.subplots(1, len(names), figsize=(4.2 * len(names), 3.6), squeeze=False)
+    fixed = (("bm25", "#8a8f98", "--", "BM25"), ("dense", "#1f4fd1", "-", "Dense"), ("hybrid_rrf", "#c2410c", "-", "Hybrid (RRF)"))
+    for ax, name in zip(axes[0], names, strict=True):
         b = results["datasets"][name]
         alphas = [float(a) for a in b["sweep"]]
-        ax.plot(alphas, list(b["sweep"].values()), marker="o", color="#1f4fd1", label="weighted fusion")
-        for method, style, label in (("bm25", "--", "BM25"), ("dense", ":", "Dense"), ("hybrid_rrf", "-", "Hybrid (RRF)")):
-            ax.axhline(b["metrics"][method]["nDCG@10"], linestyle=style, color="#555b66", linewidth=1.2, label=label)
+        # Muted on purpose: the sweep was read off the test queries, so it shows sensitivity, not a result.
+        ax.plot(alphas, list(b["sweep"].values()), marker=".", color="#9aa3b2", linewidth=1, label="weighted fusion (not tuned)")
+        for method, colour, style, label in fixed:
+            ax.axhline(b["metrics"][method]["nDCG@10"], color=colour, linestyle=style, linewidth=2, label=label)
         ax.set_title(LABELS.get(name, (name,))[0])
         ax.set_xlabel("α (weight on dense)")
         ax.set_ylabel("nDCG@10")
         ax.grid(alpha=0.3)
-    axes_list = axes if len(names) > 1 else [axes]
-    axes_list[0].legend(fontsize=8, loc="lower center")
-    fig.suptitle("Weighted fusion sensitivity (shown, not tuned) vs fixed RRF", fontsize=11)
+    axes[0][0].legend(fontsize=8, loc="lower right")
+    fig.suptitle("Fixed options (bold lines) and weighted-fusion sensitivity (grey). Y-axes differ per panel.", fontsize=10)
     fig.tight_layout()
     fig.savefig(out, dpi=150, metadata={"Software": None})
     plt.close(fig)

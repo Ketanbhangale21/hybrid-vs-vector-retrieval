@@ -1,7 +1,7 @@
 [project]
 name = "hybrid-vs-vector-retrieval"
 version = "0.1.0"
-description = "Where hybrid (BM25 + vector) retrieval beats vector search alone, measured on three BEIR datasets."
+description = "Does adding BM25 to dense retrieval help? Measured with paired confidence intervals on three BEIR datasets."
 authors = [
     { name = "Ketan Bhangale", email = "72434174+Ketanbhangale21@users.noreply.github.com" }
 ]

@@ -11,7 +11,7 @@ import Stemmer
 from . import Run
 from .fusion import ranked
 
-# Lucene-style BM25 with the parameters BEIR's BM25 baseline uses.
+# Lucene-style BM25 with Pyserini's BEIR defaults (k1=0.9, b=0.4).
 BM25_PARAMS = {"method": "lucene", "k1": 0.9, "b": 0.4, "stopwords": "en", "stemmer": "english"}
 
 # Takes a batch of texts, returns one L2-normalised row per text.
@@ -32,13 +32,21 @@ def bm25_search(corpus: dict[str, str], queries: dict[str, str], k: int = 100) -
     return {q: ranked({doc_ids[i]: float(s) for i, s in zip(idx[n], scores[n], strict=True) if s > 0}) for n, q in enumerate(qids)}
 
 
-def cache_key(dataset_checksum: str, model_revision: str, side: str) -> str:
-    return hashlib.sha256(f"{dataset_checksum}|{model_revision}|{side}".encode()).hexdigest()[:16]
+def cache_key(texts_digest: str, model_revision: str, side: str) -> str:
+    return hashlib.sha256(f"{texts_digest}|{model_revision}|{side}".encode()).hexdigest()[:16]
+
+
+def texts_digest(texts: list[str]) -> str:
+    """Fingerprint of the exact strings embedded (prefix, title join and query selection included)."""
+    return hashlib.sha256("\x1e".join(texts).encode()).hexdigest()
 
 
 def embed(texts: list[str], embedder: Embedder, cache_path: Path) -> np.ndarray:
     if cache_path.exists():
-        return np.load(cache_path)
+        vectors = np.load(cache_path)
+        if vectors.shape[0] != len(texts):
+            raise ValueError(f"{cache_path} has {vectors.shape[0]} rows for {len(texts)} texts; delete it and rerun")
+        return vectors
     vectors = np.asarray(embedder(texts), dtype=np.float32)
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = cache_path.with_name(cache_path.stem + ".tmp.npy")

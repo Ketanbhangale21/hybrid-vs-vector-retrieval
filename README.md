@@ -2,13 +2,13 @@
 
 Every RAG team ends up debating whether to add keyword search (BM25) to vector search. This repo measures it on three public benchmarks with different kinds of text, using the same documents, queries and settings for every option, with paired confidence intervals.
 
-**Answer: hybrid is not a free win.** Fusing BM25 and vector results with equal weight (reciprocal rank fusion) never clearly beat vector search alone. It held level only where keyword search was nearly as good as vector search on its own:
-- **SciFact (science claims):** BM25 was close to dense, at 0.676 vs 0.713 nDCG@10. Hybrid came out level with dense (+0.007, interval [−0.014, +0.028]), and it found slightly more relevant documents in the top 100 (Recall@100 0.965 vs 0.942; that difference was not significance-tested).
-- **FiQA (financial Q&A) and Unix StackExchange questions:** BM25 trailed dense by 0.12–0.17. Equal-weight hybrid was clearly worse than dense alone, by −0.038 and −0.043.
-- **What decided it:** queries full of exact terms (numbers, paths, flags, acronyms) did not change the picture: hybrid lost on both kinds of query in FiQA and Unix. Across the three datasets, the outcome followed how far BM25 lagged behind the dense model. With three datasets, that is a pattern, not a proof.
-- **Leaning the fusion towards the dense side** (60–80% weight) scored slightly above dense on all three datasets. But that weight was read off the test queries themselves, so it is a hint, not a result. Claiming it would need a separate tuning split.
+**Answer: in this experiment, hybrid was not a free win.** Fusing BM25 and vector results with equal weight (reciprocal rank fusion) never clearly beat vector search alone:
+- **SciFact (science claims):** no clear difference from dense (+0.007, 95% interval [−0.014, +0.028]). Hybrid did find slightly more relevant documents in its top 100 (Recall@100 0.965 vs 0.942; that difference was not significance-tested).
+- **FiQA (financial Q&A) and Unix StackExchange questions:** equal-weight hybrid scored clearly below dense alone, by 0.038 and 0.043 nDCG@10.
+- **What went with it:** SciFact, the only dataset where hybrid held level, was also the one where BM25 came closest to dense (0.676 vs 0.713). On the other two, BM25 trailed by 0.12–0.17. Queries full of exact terms (numbers, paths, flags, acronyms) did not change the picture: hybrid lost on both kinds of query in FiQA and Unix. With three datasets, this is an observation, not a rule.
+- **Leaning the fusion towards the dense side** (60–80% weight) scored slightly above dense on all three. But that weight was read off the test queries themselves, so it is a hint, not a result. Claiming it would need a separate tuning split.
 
-The practical rule: **measure BM25 and dense separately on your own golden set before fusing them.** If BM25 is far behind, equal-weight fusion will drag the better system down.
+The practical takeaway: **measure BM25 and dense separately on your own golden set before fusing them.** Here, where BM25 was far behind, equal-weight fusion dragged the better system down.
 
 ## Results
 
@@ -30,22 +30,22 @@ nDCG@10, higher is better. The interval is a paired bootstrap over queries (10,0
 
 ![nDCG@10 for weighted fusion across α, against fixed BM25, dense and RRF lines](results/chart.png)
 
-*The blue curve is weighted fusion at each α. It is shown only to illustrate sensitivity and was never used to pick a winner. The flat lines are the three fixed options.*
+*Bold lines are the three fixed options. The grey curve is weighted fusion at each α, shown only to illustrate sensitivity; it was never used to pick a winner. Each panel has its own y-axis.*
 
 ## Where hybrid helps, and where it hurts
 
-Per query, hybrid swaps wins and losses with dense. It helps when the dense model misses a literal match and hurts when BM25 pushes keyword-heavy but off-topic documents into the top 10. A few real test queries, with the change in nDCG@10 going from dense to hybrid:
+Per query, hybrid trades wins and losses with dense. Below are the largest swings in each direction, with the change in nDCG@10 going from dense to hybrid. The retrieved documents were not inspected, so *why* each query moved is not claimed here. A plausible reading is that the gains are literal matches the dense model missed, and the losses are keyword-heavy but off-topic documents that BM25 pushed into the top 10.
 
 | Dataset | Query | Dense → Hybrid |
 |---|---|---|
 | FiQA | Regarding Australian CBS takeover of TEN | +1.00 |
-| FiQA | How common is "pass-through" health insurance? | −1.00 |
+| FiQA | How common is “pass-through” health insurance? | −1.00 |
 | Unix | Is there a root password on OS X and Ubuntu? | +1.00 |
 | Unix | How to display meminfo in megabytes in top? | −1.00 |
 | SciFact | CCL19 is absent within dLNs. | +0.70 |
 | SciFact | Silencing of Bcl2 is important for the maintenance and progression of tumors. | −0.70 |
 
-Every query and its score for every method can be rebuilt from `results/results.json` and a rerun. The five biggest gains and losses per dataset are stored there.
+`results/results.json` stores the five biggest gains and losses per dataset. A rerun regenerates every number in this README.
 
 ## Method
 
@@ -62,7 +62,7 @@ Every option sees the same documents, the same queries and the same relevance ju
 The files are downloaded at run time and checked against pinned SHA-256 checksums. None are redistributed in this repo.
 
 **Retrieval options.**
-- **BM25:** Lucene-style BM25 (`bm25s`) with k1 = 0.9 and b = 0.4, English stopwords and a Snowball stemmer. These are the settings BEIR's BM25 baseline uses.
+- **BM25:** Lucene-style BM25 (`bm25s`) with k1 = 0.9 and b = 0.4 (Pyserini's BEIR defaults), English stopwords and a Snowball stemmer. As a sanity check, the BM25 scores here land within about 0.01 nDCG@10 of the published BEIR BM25 baselines.
 - **Dense:** [`BAAI/bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5), with the revision pinned. Queries get BGE's retrieval instruction prefix and documents are embedded as-is. Vectors are L2-normalised and ranked by cosine similarity, with exact search and no approximate index.
 - **Hybrid (RRF):** reciprocal rank fusion of the BM25 and dense top 100, `score = Σ 1 / (60 + rank)`. The constant k = 60 is the standard value and was fixed in advance, not tuned. It's about 20 lines in [`fusion.py`](src/hybrid_vs_vector_retrieval/fusion.py).
 - **Weighted fusion (sensitivity only):** `α · dense + (1 − α) · BM25` after per-query min-max normalisation, for α = 0.1 … 0.9. It appears in the chart to show how sensitive the result is to the weighting. It is never used to pick a winner, because choosing α on the test queries would be tuning on the test set.
@@ -90,7 +90,7 @@ uv run hvr run            # downloads ≈200 MB once, then writes results/ and u
 uv run pytest             # unit tests on a tiny fixture
 ```
 
-On an Apple M-series Mac, the first full run took about 12 minutes on the GPU (`--device mps`, the default when available), model download excluded. On CPU (`--device cpu`), SciFact alone takes about 3 minutes, and the larger datasets take proportionally longer. Embeddings are cached in `.cache/`, so reruns take a few minutes.
+On an Apple M-series Mac, the first full run took about 12 minutes on the GPU (`--device mps`, the default when available), model download excluded. On CPU (`--device cpu`), SciFact alone took about 3 minutes. Scaling by document count, a full CPU run would take roughly an hour (not measured). CPU and GPU produced identical scores on SciFact. Embeddings are cached in `.cache/`, so reruns take a few minutes.
 
 ## Licence
 

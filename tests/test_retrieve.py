@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from hybrid_vs_vector_retrieval.data import load_local
 from hybrid_vs_vector_retrieval.retrieve import bm25_search, cache_key, dense_search, embed
@@ -54,3 +55,10 @@ def test_embed_uses_cache(tmp_path):
     second = embed(["x", "y"], fake, tmp_path / "k.npy")
     assert calls == [2]
     assert np.array_equal(first, second)
+
+
+def test_embed_rejects_cache_with_wrong_row_count(tmp_path):
+    fake = lambda texts: np.ones((len(texts), 2), dtype=np.float32)  # noqa: E731
+    embed(["x", "y"], fake, tmp_path / "k.npy")
+    with pytest.raises(ValueError, match="rows"):
+        embed(["x", "y", "z"], fake, tmp_path / "k.npy")

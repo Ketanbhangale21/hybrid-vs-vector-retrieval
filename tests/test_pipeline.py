@@ -1,5 +1,6 @@
 import hashlib
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -29,3 +30,12 @@ def test_pipeline_on_tiny_fixture(tmp_path):
     assert block["n_queries"] == 3 and block["dropped_queries"] == 1
     # Embeddings are cached for reuse.
     assert len(list(tmp_path.rglob("*.npy"))) == 2
+
+
+def test_changed_text_gets_a_fresh_cache(tmp_path):
+    ds = load_local("tiny", TINY, checksum="x")
+    run_dataset(ds, fake_embedder, "fake-rev", tmp_path)
+    reworded = replace(ds, queries={q: t + " please" for q, t in ds.queries.items()})
+    run_dataset(reworded, fake_embedder, "fake-rev", tmp_path)
+    # Same documents reuse their vectors; reworded queries must not.
+    assert len(list(tmp_path.rglob("*.npy"))) == 3

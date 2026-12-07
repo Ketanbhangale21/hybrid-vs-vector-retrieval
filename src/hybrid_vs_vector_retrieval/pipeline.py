@@ -6,7 +6,7 @@ from .analysis import by_type, examples
 from .data import Dataset
 from .evaluate import means, paired_bootstrap, per_query
 from .fusion import rrf, weighted
-from .retrieve import Embedder, bm25_search, cache_key, dense_search, embed
+from .retrieve import Embedder, bm25_search, cache_key, dense_search, embed, texts_digest
 
 MODEL = "BAAI/bge-small-en-v1.5"
 MODEL_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
@@ -25,10 +25,14 @@ def _r(x: float) -> float:
 
 def run_dataset(ds: Dataset, embedder: Embedder, model_revision: str, cache_dir: Path, device: str = "") -> dict:
     doc_ids, qids = list(ds.corpus), list(ds.queries)
-    emb_dir = Path(cache_dir) / "embeddings"
-    key = lambda side: emb_dir / f"{ds.name}-{cache_key(ds.checksum, model_revision, f'{side}{device}')}.npy"  # noqa: E731
-    doc_emb = embed([ds.corpus[d] for d in doc_ids], embedder, key("docs"))
-    query_emb = embed([QUERY_PREFIX + ds.queries[q] for q in qids], embedder, key("queries"))
+    doc_texts = [ds.corpus[d] for d in doc_ids]
+    query_texts = [QUERY_PREFIX + ds.queries[q] for q in qids]
+
+    def cached(texts: list[str], side: str) -> Path:
+        return Path(cache_dir) / "embeddings" / f"{ds.name}-{cache_key(texts_digest(texts), model_revision, side + device)}.npy"
+
+    doc_emb = embed(doc_texts, embedder, cached(doc_texts, "docs"))
+    query_emb = embed(query_texts, embedder, cached(query_texts, "queries"))
 
     sparse = bm25_search(ds.corpus, ds.queries, k=DEPTH)
     dense = dense_search(doc_ids, doc_emb, qids, query_emb, k=DEPTH)

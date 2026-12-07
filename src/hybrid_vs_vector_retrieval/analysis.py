@@ -1,4 +1,4 @@
-"""Why hybrid helps where it does: split queries by whether they carry exact terms."""
+"""Split queries by whether they carry exact terms, to see where hybrid gains or loses."""
 
 import re
 
